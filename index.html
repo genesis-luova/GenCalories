@@ -1,0 +1,567 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.1">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"/&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"/&gt;</p>
+<p class="p1">&lt;title&gt;GenCalories — AI Weight Loss Tracker&lt;/title&gt;</p>
+<p class="p1">&lt;meta name="description" content="Your AI-powered weight loss companion."/&gt;</p>
+<p class="p1">&lt;link rel="icon" type="image/svg+xml" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🥗&lt;/text&gt;&lt;/svg&gt;"/&gt;</p>
+<p class="p1">&lt;script src="https://unpkg.com/react@18/umd/react.production.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script src="https://unpkg.com/@babel/standalone/babel.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1">*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}</p>
+<p class="p1">body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#f0fdf4 0%,#f9fafb 60%);min-height:100vh;color:#111827}</p>
+<p class="p1">input,select,button{font-family:inherit;font-size:14px}</p>
+<p class="p1">input:focus,select:focus{outline:2px solid #16a34a;outline-offset:1px}</p>
+<p class="p1">::-webkit-scrollbar{width:6px;height:6px}</p>
+<p class="p1">::-webkit-scrollbar-track{background:#f0fdf4}</p>
+<p class="p1">::-webkit-scrollbar-thumb{background:#86efac;border-radius:3px}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;div id="root"&gt;&lt;/div&gt;</p>
+<p class="p1">&lt;script type="text/babel"&gt;</p>
+<p class="p1">const ANTHROPIC_KEY = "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";</p>
+<p class="p1">const API_URL = "https://api.anthropic.com/v1/messages";</p>
+<p class="p2"><br></p>
+<p class="p1">async function askClaude(prompt, sys) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const res = await fetch(API_URL, {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>method: "POST",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>headers: {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"Content-Type": "application/json",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"x-api-key": ANTHROPIC_KEY,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"anthropic-version": "2023-06-01",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"anthropic-dangerous-direct-browser-access": "true",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body: JSON.stringify({</p>
+<p class="p1"><span class="Apple-converted-space">      </span>model: "claude-sonnet-4-20250514",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max_tokens: 1000,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>system: sys || "You are a helpful assistant.",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>messages: [{ role: "user", content: prompt }],</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}),</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const d = await res.json();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return d.content?.[0]?.text || "";</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }</p>
+<p class="p1">function ss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }</p>
+<p class="p2"><br></p>
+<p class="p1">const ADMIN_EMAIL = "admin@gencalories.com";</p>
+<p class="p1">const ADMIN_PASS = "GC@dm1n#2026";</p>
+<p class="p2"><br></p>
+<p class="p1">const VERSES = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "For I know the plans I have for you, plans to prosper you and not to harm you, plans to give you hope and a future.", ref: "Jeremiah 29:11" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "Do you not know that your bodies are temples of the Holy Spirit?", ref: "1 Corinthians 6:19" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", ref: "Joshua 1:9" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "She is clothed with strength and dignity, and she laughs without fear of the future.", ref: "Proverbs 31:25" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "Come to me, all you who are weary and burdened, and I will give you rest.", ref: "Matthew 11:28" },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ text: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.", ref: "Galatians 6:9" },</p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">function todayVerse() { return VERSES[new Date().getDay() % VERSES.length]; }</p>
+<p class="p2"><br></p>
+<p class="p1">function calcDailyCalories(cw, gw, h, age, gender, activity) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const w=parseFloat(cw),g=parseFloat(gw),ht=parseFloat(h),a=parseFloat(age);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!w||!ht||!a) return 1800;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const bmr=gender==="female"?10*w+6.25*ht-5*a-161:10*w+6.25*ht-5*a+5;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const actMap={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,very_active:1.9};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tdee=bmr*(actMap[activity]||1.375);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return Math.max(1200,Math.round(tdee-(w&gt;g?500:0)));</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function pctToGoal(cw,gw){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!cw||!gw) return 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return Math.min(100,Math.max(0,Math.round((cw-gw)&lt;=0?100:Math.max(0,100-((cw-gw)/(cw*0.15))*100))));</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">const GR="#16a34a",DG="#14532d";</p>
+<p class="p1">const S={</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gradHeader:{background:"linear-gradient(135deg,#14532d 0%,#16a34a 60%,#4ade80 100%)",borderRadius:"0 0 24px 24px",padding:"1.5rem 1.25rem 1.25rem",marginBottom:20},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>card:{background:"#fff",border:"0.5px solid #e5e7eb",borderRadius:16,padding:"1rem 1.25rem",marginBottom:12},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gCard:{background:"linear-gradient(135deg,#dcfce7,#bbf7d0)",border:"0.5px solid #86efac",borderRadius:16,padding:"1rem 1.25rem",marginBottom:12},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>mCard:{background:"#f9fafb",borderRadius:12,padding:"12px 10px",textAlign:"center"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>tab:(a)=&gt;({padding:"8px 16px",borderRadius:20,border:a?`1.5px solid ${GR}`:"0.5px solid #e5e7eb",background:a?"#dcfce7":"transparent",color:a?DG:"#6b7280",fontWeight:a?500:400,cursor:"pointer",fontSize:13,whiteSpace:"nowrap"}),</p>
+<p class="p1"><span class="Apple-converted-space">  </span>btn:{padding:"10px 20px",borderRadius:10,border:`1.5px solid ${GR}`,background:GR,color:"#fff",fontWeight:500,cursor:"pointer",fontSize:14},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>btnO:{padding:"9px 16px",borderRadius:10,border:`1px solid ${GR}`,background:"transparent",color:GR,fontWeight:500,cursor:"pointer",fontSize:14},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>inp:{width:"100%",padding:"10px 14px",borderRadius:10,border:"0.5px solid #d1d5db",background:"#fff",color:"#111827",fontSize:14,boxSizing:"border-box"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>badge:(c)=&gt;({display:"inline-block",padding:"3px 10px",borderRadius:20,background:c==="green"?"#dcfce7":c==="red"?"#fee2e2":"#fef9c3",color:c==="green"?DG:c==="red"?"#991b1b":"#854d0e",fontSize:12,fontWeight:500}),</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">const {useState,useEffect}=React;</p>
+<p class="p2"><br></p>
+<p class="p1">function App(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [users,setUsers]=useState(()=&gt;ls("gc_users")||{});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [logs,setLogs]=useState(()=&gt;ls("gc_logs")||{});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [wLog,setWLog]=useState(()=&gt;ls("gc_wt")||{});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [cur,setCur]=useState(()=&gt;ls("gc_cur")||null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [page,setPage]=useState("auth");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [tab,setTab]=useState("today");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [authMode,setAuthMode]=useState("login");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [af,setAf]=useState({email:"",password:"",name:"",currentWeight:"",goalWeight:"",height:"",age:"",gender:"female",activity:"moderate"});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [authErr,setAuthErr]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [mealIn,setMealIn]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [mealLoad,setMealLoad]=useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [pend,setPend]=useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [nudge,setNudge]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [nudgeLoad,setNudgeLoad]=useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [sugg,setSugg]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [invEmail,setInvEmail]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [invMsg,setInvMsg]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [wtIn,setWtIn]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [wtMsg,setWtMsg]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [editG,setEditG]=useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [newGW,setNewGW]=useState("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [adminQ,setAdminQ]=useState("");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const today=new Date().toISOString().split("T")[0];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const verse=todayVerse();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(()=&gt;{ss("gc_users",users);},[users]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(()=&gt;{ss("gc_logs",logs);},[logs]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(()=&gt;{ss("gc_wt",wLog);},[wLog]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(()=&gt;{ss("gc_cur",cur);},[cur]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const user=cur?users[cur]:null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const isAdmin=cur===ADMIN_EMAIL;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tLogs=logs[cur]?.[today]||[];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const totCal=tLogs.reduce((s,m)=&gt;s+(m.calories||0),0);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const dTarget=user?calcDailyCalories(user.currentWeight,user.goalWeight,user.height,user.age,user.gender,user.activity):1800;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const rem=dTarget-totCal;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const calPct=Math.min(100,Math.round((totCal/dTarget)*100));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const wtEntries=wLog[cur]?Object.entries(wLog[cur]).sort((a,b)=&gt;a[0].localeCompare(b[0])):[];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const latWt=wtEntries.length?wtEntries[wtEntries.length-1][1]:user?.currentWeight;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const wtPct=user?pctToGoal(parseFloat(latWt),parseFloat(user.goalWeight)):0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function login(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setAuthErr("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(af.email===ADMIN_EMAIL&amp;&amp;af.password===ADMIN_PASS){setCur(ADMIN_EMAIL);setPage("dashboard");setTab("admin");return;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u=users[af.email];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!u) return setAuthErr("No account found.");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(u.password!==af.password) return setAuthErr("Incorrect password.");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCur(af.email);setPage("dashboard");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;{loadNudge(af.email);loadSugg(af.email);},300);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function signup(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setAuthErr("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!af.email||!af.password||!af.name||!af.currentWeight||!af.goalWeight||!af.height||!af.age) return setAuthErr("All fields required.");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(users[af.email]) return setAuthErr("Email already registered.");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const nu={...af,joined:today};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const upd={...users,[af.email]:nu};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setUsers(upd);ss("gc_users",upd);setCur(af.email);setPage("dashboard");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;{loadNudge(af.email);loadSugg(af.email);},300);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function logout(){setCur(null);setPage("auth");setNudge("");setSugg("");}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function addMeal(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!mealIn.trim()) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setMealLoad(true);const raw=mealIn;setMealIn("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r=await askClaude(`Food: "${raw}". Return ONLY valid JSON no markdown: {"name":"...","calories":number,"protein":number,"carbs":number,"fat":number,"notes":"brief note"}`,"Nutrition expert. Return ONLY valid JSON.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const m=JSON.parse(r.replace(/```json|```/g,"").trim());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>m.time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});m.id=Date.now();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setPend(m);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}catch{setPend({name:raw,calories:0,protein:0,carbs:0,fat:0,notes:"Could not estimate",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),id:Date.now()});}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setMealLoad(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function confirmMeal(m){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u2={...logs};if(!u2[cur])u2[cur]={};if(!u2[cur][today])u2[cur][today]=[];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>u2[cur][today]=[...u2[cur][today],m];setLogs(u2);ss("gc_logs",u2);setPend(null);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>loadSugg(cur,[...tLogs,m]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function removeMeal(id){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u2={...logs};u2[cur][today]=u2[cur][today].filter(m=&gt;m.id!==id);setLogs(u2);ss("gc_logs",u2);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function loadNudge(uid){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setNudgeLoad(true);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u=users[uid];const tc=logs[uid]?.[today]?.reduce((s,m)=&gt;s+m.calories,0)||0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dt=calcDailyCalories(u?.currentWeight,u?.goalWeight,u?.height,u?.age,u?.gender,u?.activity);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const msg=await askClaude(`User: ${u?.name}. Goal: ${u?.goalWeight}kg. Current: ${latWt}kg. Daily target: ${dt}. Consumed: ${tc}. Give a warm, motivating 2-sentence message.`,"Supportive wellness coach. Be warm, personal, brief.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setNudge(msg);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}catch{setNudge("You are doing amazing! Every healthy choice is a victory.");}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setNudgeLoad(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function loadSugg(uid,ol){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u=users[uid];const tl=ol||logs[uid]?.[today]||[];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const tc=tl.reduce((s,m)=&gt;s+m.calories,0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dt=calcDailyCalories(u?.currentWeight,u?.goalWeight,u?.height,u?.age,u?.gender,u?.activity);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const rem=dt-tc;const eaten=tl.map(m=&gt;m.name).join(", ")||"nothing yet";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const msg=await askClaude(`Eaten: ${eaten}. Remaining: ${rem} cal of ${dt}. Suggest 2-3 specific meal ideas. 3 sentences max.`,"Nutrition coach. Short, specific suggestions.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setSugg(msg);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}catch{setSugg("Try a light protein-rich meal like grilled fish with vegetables!");}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function logWt(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!wtIn) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const u2={...wLog};if(!u2[cur])u2[cur]={};u2[cur][today]=parseFloat(wtIn);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setWLog(u2);ss("gc_wt",u2);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const upd={...users,[cur]:{...users[cur],currentWeight:wtIn}};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setUsers(upd);ss("gc_users",upd);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setWtMsg(`Weight updated: ${wtIn} kg`);setWtIn("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;setWtMsg(""),3000);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function sendInv(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!invEmail.trim()) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setInvMsg(`Invite sent to ${invEmail}!`);setInvEmail("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;setInvMsg(""),3000);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const allDates=Object.keys(logs[cur]||{}).sort().slice(-7);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const filtUsers=Object.entries(users).filter(([e,u])=&gt;e!==ADMIN_EMAIL&amp;&amp;(adminQ===""||u.name.toLowerCase().includes(adminQ.toLowerCase())||e.toLowerCase().includes(adminQ.toLowerCase())));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(page==="auth") return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style={{minHeight:"100vh",background:"linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#bbf7d0 100%)",padding:"2rem 1rem"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style={{maxWidth:420,margin:"0 auto"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style={{textAlign:"center",marginBottom:32}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style={{width:64,height:64,borderRadius:16,background:"linear-gradient(135deg,#16a34a,#4ade80)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 12px",fontSize:28}}&gt;🥗&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h1 style={{fontSize:28,fontWeight:600,margin:"0 0 6px",color:DG}}&gt;GenCalories&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p style={{color:"#166534",fontSize:14,margin:0}}&gt;Your AI-powered weight loss companion&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style={{background:"#fff",borderRadius:20,padding:"1.5rem",boxShadow:"0 4px 24px rgba(22,163,74,0.10)"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style={{display:"flex",gap:8,marginBottom:20,background:"#f0fdf4",borderRadius:12,padding:4}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{["login","signup"].map(m=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button key={m} onClick={()=&gt;{setAuthMode(m);setAuthErr("");}} style={{flex:1,padding:"8px 0",borderRadius:10,border:"none",background:authMode===m?"#16a34a":"transparent",color:authMode===m?"#fff":"#166534",fontWeight:500,cursor:"pointer",fontSize:14}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{m==="login"?"Sign in":"Sign up"}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{authMode==="signup"&amp;&amp;&lt;&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input placeholder="Your full name" value={af.name} onChange={e=&gt;setAf(f=&gt;({...f,name:e.target.value}))} style={{...S.inp,marginBottom:10}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input placeholder="Current weight (kg)" type="number" value={af.currentWeight} onChange={e=&gt;setAf(f=&gt;({...f,currentWeight:e.target.value}))} style={S.inp}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input placeholder="Goal weight (kg)" type="number" value={af.goalWeight} onChange={e=&gt;setAf(f=&gt;({...f,goalWeight:e.target.value}))} style={S.inp}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input placeholder="Height (cm)" type="number" value={af.height} onChange={e=&gt;setAf(f=&gt;({...f,height:e.target.value}))} style={S.inp}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input placeholder="Age" type="number" value={af.age} onChange={e=&gt;setAf(f=&gt;({...f,age:e.target.value}))} style={S.inp}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;select value={af.gender} onChange={e=&gt;setAf(f=&gt;({...f,gender:e.target.value}))} style={S.inp}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="female"&gt;Female&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="male"&gt;Male&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;select value={af.activity} onChange={e=&gt;setAf(f=&gt;({...f,activity:e.target.value}))} style={S.inp}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="sedentary"&gt;Sedentary&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="light"&gt;Light active&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="moderate"&gt;Moderate&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="active"&gt;Very active&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;option value="very_active"&gt;Athlete&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input placeholder="Email address" value={af.email} onChange={e=&gt;setAf(f=&gt;({...f,email:e.target.value}))} style={{...S.inp,marginBottom:10}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="password" placeholder="Password" value={af.password} onChange={e=&gt;setAf(f=&gt;({...f,password:e.target.value}))} onKeyDown={e=&gt;e.key==="Enter"&amp;&amp;(authMode==="login"?login():signup())} style={{...S.inp,marginBottom:12}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{authErr&amp;&amp;&lt;p style={{color:"#dc2626",fontSize:13,marginBottom:8}}&gt;{authErr}&lt;/p&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onClick={authMode==="login"?login:signup} style={{...S.btn,width:"100%",padding:"12px 0",fontSize:15,borderRadius:12}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{authMode==="login"?"Sign in to GenCalories":"Create my account"}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style={{marginTop:20,...S.gCard}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p style={{fontSize:12,fontWeight:500,color:"#166534",margin:"0 0 4px"}}&gt;✝ Today's verse&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p style={{fontSize:13,color:"#14532d",margin:"0 0 4px",fontStyle:"italic"}}&gt;"{verse.text}"&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p style={{fontSize:12,color:GR,margin:0,fontWeight:500}}&gt;— {verse.ref}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return(</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style={{minHeight:"100vh",background:"linear-gradient(160deg,#f0fdf4 0%,#f9fafb 60%)"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style={S.gradHeader}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 style={{fontSize:20,fontWeight:600,margin:"0 0 2px",color:"#fff"}}&gt;GenCalories&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p style={{fontSize:13,color:"#bbf7d0",margin:0}}&gt;{isAdmin?"GenCalories Admin":`Hello, ${user?.name} 👋`}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onClick={logout} style={{fontSize:12,background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.3)",color:"#fff",borderRadius:8,padding:"6px 12px",cursor:"pointer"}}&gt;Sign out&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{!isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style={{marginTop:14,display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{[["Target",`${dTarget} cal`],["Consumed",`${totCal} cal`],["Left",`${rem} cal`]].map(([l,v])=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div key={l} style={{background:"rgba(255,255,255,0.15)",borderRadius:10,padding:"8px 6px",textAlign:"center"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:11,color:"#bbf7d0",margin:"0 0 2px"}}&gt;{l}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:16,fontWeight:500,color:l==="Left"&amp;&amp;rem&lt;0?"#fca5a5":"#fff",margin:0}}&gt;{v}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style={{maxWidth:600,margin:"0 auto",padding:"0 1rem 2rem"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:8,marginBottom:16}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{(isAdmin?["admin"]:["today","journey","weight","invite"]).map(t=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button key={t} onClick={()=&gt;setTab(t)} style={S.tab(tab===t)}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{t==="today"?"Today":t==="journey"?"Journey":t==="weight"?"Weight Log":t==="invite"?"Invite":"Admin"}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{tab==="today"&amp;&amp;!isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.gCard}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:12,fontWeight:500,color:"#166534",margin:"0 0 6px"}}&gt;✝ Today's verse&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,color:"#14532d",margin:"0 0 4px",fontStyle:"italic"}}&gt;"{verse.text}"&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:12,color:GR,margin:0,fontWeight:500}}&gt;— {verse.ref}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:0}}&gt;Daily calorie progress&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style={S.badge(calPct&gt;100?"red":calPct&gt;85?"":"green")}&gt;{calPct}%&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{height:10,borderRadius:5,background:"#e5e7eb",overflow:"hidden",marginBottom:6}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{height:"100%",width:`${calPct}%`,background:calPct&gt;100?"#ef4444":calPct&gt;85?"#f59e0b":GR,borderRadius:5,transition:"width 0.5s"}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:12,color:"#6b7280",margin:0}}&gt;{totCal} of {dTarget} calories consumed&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:0}}&gt;Weight goal progress&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style={S.badge("green")}&gt;{wtPct}%&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{height:10,borderRadius:5,background:"#e5e7eb",overflow:"hidden",marginBottom:6}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{height:"100%",width:`${wtPct}%`,background:"linear-gradient(90deg,#4ade80,#16a34a)",borderRadius:5,transition:"width 0.5s"}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:12,color:"#6b7280",margin:0}}&gt;Current: {latWt} kg → Goal: {user?.goalWeight} kg&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 10px"}}&gt;Log a meal&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input placeholder='e.g. "chicken adobo with rice"' value={mealIn} onChange={e=&gt;setMealIn(e.target.value)} onKeyDown={e=&gt;e.key==="Enter"&amp;&amp;addMeal()} style={{...S.inp,flex:1}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onClick={addMeal} disabled={mealLoad} style={{...S.btn,padding:"10px 18px",minWidth:70,opacity:mealLoad?0.7:1}}&gt;{mealLoad?"...":"Add"}&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{pend&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{...S.card,border:`1.5px solid ${GR}`}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,margin:"0 0 8px",fontSize:15}}&gt;Confirm meal estimate&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:15,fontWeight:500,color:DG,margin:"0 0 10px"}}&gt;{pend.name}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{[["Calories",pend.calories],["Protein",`${pend.protein}g`],["Carbs",`${pend.carbs}g`],["Fat",`${pend.fat}g`]].map(([l,v])=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div key={l} style={{...S.mCard,background:"#f0fdf4"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:11,color:"#166534",margin:"0 0 3px"}}&gt;{l}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:15,fontWeight:500,color:DG,margin:0}}&gt;{v}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{pend.notes&amp;&amp;&lt;p style={{fontSize:12,color:"#6b7280",marginBottom:10}}&gt;{pend.notes}&lt;/p&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{display:"flex",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button onClick={()=&gt;confirmMeal(pend)} style={{...S.btn,flex:1,borderRadius:10}}&gt;Log it&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button onClick={()=&gt;setPend(null)} style={{...S.btnO,flex:1,borderRadius:10}}&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{tLogs.length&gt;0&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 10px"}}&gt;Today's meals&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{tLogs.map(m=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div key={m.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:"0.5px solid #e5e7eb"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:14,fontWeight:500,margin:0}}&gt;{m.name}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:12,color:"#6b7280",margin:"2px 0 0"}}&gt;{m.time} · P:{m.protein}g C:{m.carbs}g F:{m.fat}g&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div style={{display:"flex",alignItems:"center",gap:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;span style={{fontWeight:500,color:GR}}&gt;{m.calories} cal&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;button onClick={()=&gt;removeMeal(m.id)} style={{background:"none",border:"none",cursor:"pointer",color:"#9ca3af",fontSize:14}}&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{display:"flex",justifyContent:"space-between",paddingTop:10,fontWeight:500}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span&gt;Total&lt;/span&gt;&lt;span style={{color:GR}}&gt;{totCal} cal&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{sugg&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={S.gCard}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:12,fontWeight:500,color:"#166534",margin:"0 0 6px"}}&gt;What to eat next&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:13,color:"#14532d",margin:0}}&gt;{sugg}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{nudge&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:12,fontWeight:500,color:GR,margin:"0 0 6px"}}&gt;Your coach says&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontSize:13,margin:"0 0 10px"}}&gt;{nudgeLoad?"Loading...":nudge}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onClick={()=&gt;loadNudge(cur)} style={{...S.btnO,fontSize:12,padding:"6px 12px"}}&gt;Refresh motivation&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{tab==="journey"&amp;&amp;!isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 14px"}}&gt;Last 7 days&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{allDates.length===0?&lt;p style={{color:"#6b7280",fontSize:14}}&gt;No data yet. Start logging meals!&lt;/p&gt;:</p>
+<p class="p1"><span class="Apple-converted-space">                </span>allDates.map(date=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const dl=logs[cur]?.[date]||[];const cals=dl.reduce((s,m)=&gt;s+m.calories,0);</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const p=Math.min(100,Math.round((cals/dTarget)*100));const over=cals&gt;dTarget;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>return(</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div key={date} style={{marginBottom:14}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:4}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span style={{color:"#6b7280"}}&gt;{new Date(date+"T12:00:00").toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span style={{fontWeight:500,color:over?"#ef4444":GR}}&gt;{cals} / {dTarget} cal&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div style={{height:8,borderRadius:4,background:"#e5e7eb",overflow:"hidden"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div style={{height:"100%",width:`${p}%`,background:over?"#ef4444":GR,borderRadius:4}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:11,color:"#6b7280",marginTop:3}}&gt;{dl.length} meal{dl.length!==1?"s":""} logged&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>})</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.gCard}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,fontWeight:500,color:"#166534",margin:"0 0 4px"}}&gt;Journey summary&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,color:"#14532d",margin:0}}&gt;Tracking since {allDates[0]?new Date(allDates[0]+"T12:00:00").toLocaleDateString([],{month:"long",day:"numeric"}):"today"} · {Object.keys(logs[cur]||{}).length} days logged&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{tab==="weight"&amp;&amp;!isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 6px"}}&gt;Log current weight&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:12,color:"#6b7280",marginBottom:10}}&gt;Update every 2 weeks for best results.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="number" placeholder="Weight in kg" value={wtIn} onChange={e=&gt;setWtIn(e.target.value)} onKeyDown={e=&gt;e.key==="Enter"&amp;&amp;logWt()} style={{...S.inp,flex:1}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onClick={logWt} style={{...S.btn,padding:"10px 18px"}}&gt;Log&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{wtMsg&amp;&amp;&lt;p style={{fontSize:13,color:GR,marginTop:8}}&gt;{wtMsg}&lt;/p&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:0}}&gt;Goal weight progress&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style={S.badge("green")}&gt;{wtPct}%&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{height:12,borderRadius:6,background:"#e5e7eb",overflow:"hidden",marginBottom:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{height:"100%",width:`${wtPct}%`,background:"linear-gradient(90deg,#4ade80,#16a34a)",borderRadius:6}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:10}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{[["Start",`${user?.currentWeight} kg`],["Now",`${latWt} kg`],["Goal",`${user?.goalWeight} kg`]].map(([l,v])=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div key={l} style={{...S.mCard,background:"#f0fdf4",textAlign:"center"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p style={{fontSize:11,color:"#166534",margin:"0 0 3px"}}&gt;{l}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p style={{fontSize:15,fontWeight:500,color:DG,margin:0}}&gt;{v}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{wtEntries.length&gt;0&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 10px"}}&gt;Weight history&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{wtEntries.map(([date,wt],i)=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div key={date} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"0.5px solid #e5e7eb",fontSize:13}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span style={{color:"#6b7280"}}&gt;{new Date(date+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span style={{fontWeight:500,color:i&gt;0&amp;&amp;wt&lt;wtEntries[i-1][1]?GR:i&gt;0&amp;&amp;wt&gt;wtEntries[i-1][1]?"#ef4444":"#111827"}}&gt;{wt} kg {i&gt;0&amp;&amp;wt&lt;wtEntries[i-1][1]?"↓":i&gt;0&amp;&amp;wt&gt;wtEntries[i-1][1]?"↑":""}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{!editG?(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button onClick={()=&gt;{setEditG(true);setNewGW(user?.goalWeight);}} style={{...S.btnO,width:"100%",borderRadius:12}}&gt;Update goal weight&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>):(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 10px"}}&gt;Update goal weight&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div style={{display:"flex",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;input type="number" placeholder="New goal (kg)" value={newGW} onChange={e=&gt;setNewGW(e.target.value)} style={{...S.inp,flex:1}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button onClick={()=&gt;{const u2={...users,[cur]:{...users[cur],goalWeight:newGW}};setUsers(u2);ss("gc_users",u2);setEditG(false);}} style={S.btn}&gt;Save&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;button onClick={()=&gt;setEditG(false)} style={S.btnO}&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{tab==="invite"&amp;&amp;!isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 8px"}}&gt;Invite a friend&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,color:"#6b7280",marginBottom:12}}&gt;Share GenCalories with friends or family.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"flex",gap:8}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input placeholder="Friend's email" value={invEmail} onChange={e=&gt;setInvEmail(e.target.value)} onKeyDown={e=&gt;e.key==="Enter"&amp;&amp;sendInv()} style={{...S.inp,flex:1}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onClick={sendInv} style={S.btn}&gt;Send&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{invMsg&amp;&amp;&lt;p style={{fontSize:13,color:GR,marginTop:8}}&gt;{invMsg}&lt;/p&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.gCard}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,fontWeight:500,color:"#166534",margin:"0 0 4px"}}&gt;{Object.keys(users).length} people on GenCalories&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p style={{fontSize:13,color:"#14532d",margin:0}}&gt;Growing community on their weight loss journey!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{tab==="admin"&amp;&amp;isAdmin&amp;&amp;(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style={S.card}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:16}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{[["Total users",Object.keys(users).length],["Active today",Object.keys(logs).filter(u=&gt;logs[u]?.[today]?.length&gt;0).length],["Meals today",Object.values(logs).reduce((s,ul)=&gt;s+(ul[today]?.length||0),0)]].map(([l,v])=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div key={l} style={{...S.mCard,background:"#f0fdf4"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p style={{fontSize:11,color:"#166534",margin:"0 0 4px"}}&gt;{l}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p style={{fontSize:22,fontWeight:500,color:DG,margin:0}}&gt;{v}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input placeholder="Search by name or email..." value={adminQ} onChange={e=&gt;setAdminQ(e.target.value)} style={{...S.inp,marginBottom:14}}/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{filtUsers.length===0?&lt;p style={{color:"#6b7280",fontSize:14}}&gt;No users found.&lt;/p&gt;:</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtUsers.map(([email,u])=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const ul=logs[email]||{};const days=Object.keys(ul).length;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const tCals=ul[today]?.reduce((s,m)=&gt;s+m.calories,0)||0;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>const lw=wLog[email]?Object.values(wLog[email]).slice(-1)[0]:u.currentWeight;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>return(</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div key={email} style={{...S.card,marginBottom:10,borderLeft:`3px solid ${GR}`}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;p style={{fontWeight:500,fontSize:14,margin:"0 0 2px"}}&gt;{u.name}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;p style={{fontSize:12,color:"#6b7280",margin:"0 0 8px"}}&gt;{email}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span style={S.badge(ul[today]?.length&gt;0?"green":"")}&gt;{ul[today]?.length&gt;0?"Active today":"Inactive"}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{[["Goal",`${calcDailyCalories(u.currentWeight,u.goalWeight,u.height,u.age,u.gender,u.activity)} cal`],["Today",`${tCals} cal`],["Weight",`${lw} kg`],["Days",days]].map(([l,v])=&gt;(</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;div key={l} style={{background:"#f0fdf4",borderRadius:8,padding:"6px 8px",textAlign:"center"}}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;p style={{fontSize:10,color:"#166534",margin:"0 0 2px"}}&gt;{l}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;p style={{fontSize:13,fontWeight:500,color:DG,margin:0}}&gt;{v}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;p style={{fontSize:11,color:"#6b7280",margin:"8px 0 0"}}&gt;Joined {u.joined} · Goal: {u.goalWeight} kg&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>})</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">ReactDOM.createRoot(document.getElementById("root")).render(&lt;App/&gt;);</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
